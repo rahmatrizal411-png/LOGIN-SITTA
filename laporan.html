@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Laporan – SITTA</title>
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>DASHBOARD SITTA</h2>
+        <ul>
+            <li><a href="dashboard.html">Tracking Pengiriman</a></li>
+            <li><a href="stok.html">Informasi Bahan Ajar</a></li>
+            <li><a href="laporan.html?tab=monitoring" id="linkMonitoring">Monitoring Progress DO</a></li>
+            <li><a href="laporan.html?tab=rekap"     id="linkRekap">Rekap Bahan Ajar</a></li>
+            <li><a href="histori.html">Histori Transaksi</a></li>
+        </ul>
+        <div class="user-info" id="userInfo"></div>
+        <button class="btn-logout" onclick="logout()">Keluar</button>
+    </div>
+
+    <div class="content">
+
+        <!-- Tab buttons -->
+        <div style="margin-bottom:20px;display:flex;gap:10px;">
+            <button id="btnTabMonitoring" onclick="switchTab('monitoring')">Monitoring Progress DO</button>
+            <button id="btnTabRekap"      onclick="switchTab('rekap')" class="btn-gray">Rekap Bahan Ajar</button>
+        </div>
+
+        <!-- Panel Monitoring DO -->
+        <div id="panelMonitoring">
+            <h1 style="margin-bottom:16px;">Monitoring Progress DO Bahan Ajar</h1>
+            <div class="card">
+                <h2>Daftar Delivery Order</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th><th>No. DO</th><th>Nama</th>
+                            <th>Ekspedisi</th><th>Tgl Kirim</th>
+                            <th>Paket</th><th>Total</th><th>Status</th><th>Progress</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelDO"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Panel Rekap -->
+        <div id="panelRekap" style="display:none;">
+            <h1 style="margin-bottom:16px;">Rekap Bahan Ajar</h1>
+            <div class="card">
+                <h2>Rekap Stok per Judul</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th><th>Kode Barang</th><th>Nama Bahan Ajar</th>
+                            <th>Kode Lokasi</th><th>Jenis</th><th>Edisi</th>
+                            <th>Stok</th><th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelRekap"></tbody>
+                </table>
+                <p style="margin-top:12px;font-size:13px;color:#888;">
+                    Total stok: <strong id="totalStok"></strong> eksemplar dari <strong id="totalJudul"></strong> judul.
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="js/data.js"></script>
+    <script>
+        // Auth
+        var userStr = sessionStorage.getItem('userSitta');
+        if (!userStr) { window.location.href = 'index.html'; }
+        var user = JSON.parse(userStr);
+        document.getElementById('userInfo').innerHTML = '<strong>' + user.nama + '</strong>' + user.role;
+        function logout() {
+            if (confirm('Yakin keluar?')) { sessionStorage.removeItem('userSitta'); window.location.href = 'index.html'; }
+        }
+
+        // ── Tabel DO ──
+        var tbDO = document.getElementById('tabelDO');
+        Object.values(dataTracking).forEach(function(d, i) {
+            var stepMax = 6;
+            var pct = Math.min(100, Math.round((d.perjalanan.length / stepMax) * 100));
+            var cls = d.status === 'Terkirim' ? 'badge-success' : 'badge-warning';
+            var tr = document.createElement('tr');
+            tr.innerHTML =
+                '<td>' + (i+1) + '</td>' +
+                '<td>' + d.nomorDO + '</td>' +
+                '<td>' + d.nama + '</td>' +
+                '<td>' + d.ekspedisi + '</td>' +
+                '<td>' + d.tanggalKirim + '</td>' +
+                '<td>' + d.paket + '</td>' +
+                '<td>' + d.total + '</td>' +
+                '<td><span class="badge ' + cls + '">' + d.status + '</span></td>' +
+                '<td>' +
+                    '<div style="background:#eee;border-radius:10px;height:10px;width:120px;overflow:hidden;">' +
+                        '<div style="background:#1a5276;height:100%;width:' + pct + '%;border-radius:10px;"></div>' +
+                    '</div>' +
+                    '<small style="color:#888;">' + pct + '%</small>' +
+                '</td>';
+            tbDO.appendChild(tr);
+        });
+
+        // ── Tabel Rekap ──
+        var tbRekap  = document.getElementById('tabelRekap');
+        var totalSt  = 0;
+        dataBahanAjar.forEach(function(b, i) {
+            totalSt += b.stok;
+            var cls  = b.stok > 300 ? 'badge-success' : b.stok > 150 ? 'badge-warning' : 'badge-danger';
+            var teks = b.stok > 300 ? 'Aman' : b.stok > 150 ? 'Terbatas' : 'Kritis';
+            var tr = document.createElement('tr');
+            tr.innerHTML =
+                '<td>' + (i+1) + '</td>' +
+                '<td>' + b.kodeBarang + '</td>' +
+                '<td>' + b.namaBarang + '</td>' +
+                '<td>' + b.kodeLokasi + '</td>' +
+                '<td>' + b.jenisBarang + '</td>' +
+                '<td>' + b.edisi + '</td>' +
+                '<td>' + b.stok + '</td>' +
+                '<td><span class="badge ' + cls + '">' + teks + '</span></td>';
+            tbRekap.appendChild(tr);
+        });
+        document.getElementById('totalStok').textContent  = totalSt;
+        document.getElementById('totalJudul').textContent = dataBahanAjar.length;
+
+        // ── Tab switch ──
+        function switchTab(tab) {
+            var isM = tab === 'monitoring';
+            document.getElementById('panelMonitoring').style.display = isM ? 'block' : 'none';
+            document.getElementById('panelRekap').style.display      = isM ? 'none'  : 'block';
+            document.getElementById('btnTabMonitoring').className = isM ? '' : 'btn-gray';
+            document.getElementById('btnTabRekap').className      = isM ? 'btn-gray' : '';
+        }
+
+        // Buka tab sesuai URL param
+        var params = new URLSearchParams(window.location.search);
+        switchTab(params.get('tab') === 'rekap' ? 'rekap' : 'monitoring');
+    </script>
+</body>
+</html>

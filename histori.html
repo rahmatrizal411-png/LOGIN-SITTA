@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Histori Transaksi – SITTA</title>
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>DASHBOARD SITTA</h2>
+        <ul>
+            <li><a href="dashboard.html">Tracking Pengiriman</a></li>
+            <li><a href="stok.html">Informasi Bahan Ajar</a></li>
+            <li><a href="laporan.html?tab=monitoring">Monitoring Progress DO</a></li>
+            <li><a href="laporan.html?tab=rekap">Rekap Bahan Ajar</a></li>
+            <li><a href="histori.html" class="active">Histori Transaksi</a></li>
+        </ul>
+        <div class="user-info" id="userInfo"></div>
+        <button class="btn-logout" onclick="logout()">Keluar</button>
+    </div>
+
+    <div class="content">
+        <h1>Histori Transaksi Bahan Ajar</h1>
+
+        <!-- Filter -->
+        <div class="card">
+            <label style="font-size:13px;font-weight:bold;">Filter Status: </label>
+            <select id="filterStatus" onchange="renderHistori()" style="margin-left:8px;">
+                <option value="">Semua</option>
+                <option value="Terkirim">Terkirim</option>
+                <option value="Dalam Perjalanan">Dalam Perjalanan</option>
+            </select>
+        </div>
+
+        <div class="card">
+            <h2>Daftar Transaksi</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th><th>No. DO</th><th>Nama Penerima</th>
+                        <th>Ekspedisi</th><th>Tgl Kirim</th>
+                        <th>Paket</th><th>Total</th><th>Status</th><th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelHistori"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal Detail -->
+    <div class="modal-bg" id="modalDetail">
+        <div class="modal-box" style="width:480px;">
+            <h3>Detail Perjalanan Paket</h3>
+            <div id="modalDetailIsi"></div>
+            <div class="modal-footer">
+                <button onclick="document.getElementById('modalDetail').classList.remove('show')">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script>
+        var userStr = sessionStorage.getItem('userSitta');
+        if (!userStr) { window.location.href = 'index.html'; }
+        var user = JSON.parse(userStr);
+        document.getElementById('userInfo').innerHTML = '<strong>' + user.nama + '</strong>' + user.role;
+        function logout() {
+            if (confirm('Yakin keluar?')) { sessionStorage.removeItem('userSitta'); window.location.href = 'index.html'; }
+        }
+
+        var semuaDO = Object.values(dataTracking);
+
+        function renderHistori() {
+            var filterSt = document.getElementById('filterStatus').value;
+            var tb = document.getElementById('tabelHistori');
+            tb.innerHTML = '';
+
+            var data = semuaDO.filter(function(d) {
+                return !filterSt || d.status === filterSt;
+            });
+
+            if (data.length === 0) {
+                tb.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#aaa;padding:16px;">Tidak ada data.</td></tr>';
+                return;
+            }
+
+            data.forEach(function(d, i) {
+                var cls = d.status === 'Terkirim' ? 'badge-success' : 'badge-warning';
+                var idx = semuaDO.indexOf(d);
+                var tr  = document.createElement('tr');
+                tr.innerHTML =
+                    '<td>' + (i+1) + '</td>' +
+                    '<td>' + d.nomorDO + '</td>' +
+                    '<td>' + d.nama + '</td>' +
+                    '<td>' + d.ekspedisi + '</td>' +
+                    '<td>' + d.tanggalKirim + '</td>' +
+                    '<td>' + d.paket + '</td>' +
+                    '<td>' + d.total + '</td>' +
+                    '<td><span class="badge ' + cls + '">' + d.status + '</span></td>' +
+                    '<td><button onclick="lihatDetail(' + idx + ')" style="padding:4px 10px;font-size:12px;">Detail</button></td>';
+                tb.appendChild(tr);
+            });
+        }
+
+        function lihatDetail(idx) {
+            var d   = semuaDO[idx];
+            var isi = '<p style="font-size:13px;color:#888;margin-bottom:10px;">DO #' + d.nomorDO + ' | ' + d.ekspedisi + ' | ' + d.total + '</p>';
+            isi += '<div style="font-weight:bold;font-size:13px;margin-bottom:8px;">Perjalanan Paket:</div>';
+            d.perjalanan.slice().reverse().forEach(function(p) {
+                isi +=
+                    '<div class="tl-item">' +
+                        '<div class="tl-dot"></div>' +
+                        '<div><div class="tl-time">' + p.waktu + '</div>' +
+                        '<div class="tl-desc">' + p.keterangan + '</div></div>' +
+                    '</div>';
+            });
+            document.getElementById('modalDetailIsi').innerHTML = isi;
+            document.getElementById('modalDetail').classList.add('show');
+        }
+
+        document.getElementById('modalDetail').addEventListener('click', function(e) {
+            if (e.target === this) this.classList.remove('show');
+        });
+
+        renderHistori();
+    </script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login SITTA</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="login-page">
+
+    <div class="login-box">
+
+        <img src="images/logo.jpg" class="logo" onerror="this.style.display='none'">
+
+        <h1>Login SITTA</h1>
+        <p style="font-size:13px;color:#888;margin-bottom:16px;">Sistem Informasi Tiras &amp; Transaksi Bahan Ajar</p>
+
+        <!-- Alert -->
+        <div id="alertLogin" class="alert"></div>
+
+        <!-- Form Login -->
+        <form id="loginForm">
+            <input type="email" id="email" placeholder="Masukkan Email">
+            <input type="password" id="password" placeholder="Masukkan Password">
+            <button type="submit">Masuk</button>
+        </form>
+
+        <!-- Link bawah -->
+        <div class="link-row">
+            <a onclick="bukaLupa()">Lupa Password?</a>
+            <a onclick="bukaDaftar()">Belum punya akun?</a>
+        </div>
+
+        <p style="font-size:11px;color:#aaa;margin-top:16px;">
+            Demo: admin@ut.ac.id / admin123
+        </p>
+
+    </div>
+
+    <!-- Modal Lupa Password -->
+    <div class="modal-bg" id="modalLupa">
+        <div class="modal-box">
+            <h3>Lupa Password</h3>
+            <p style="font-size:13px;color:#666;margin-bottom:12px;">Masukkan email terdaftar untuk menerima link reset.</p>
+            <div id="alertModal" class="alert"></div>
+            <input type="email" id="emailReset" placeholder="Email terdaftar">
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="tutupLupa()">Batal</button>
+                <button class="btn btn-primary" onclick="kirimReset()">Kirim</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Daftar Akun -->
+    <div class="modal-bg" id="modalDaftar">
+        <div class="modal-box">
+            <h3>Daftar Akun Baru</h3>
+            <div id="alertDaftar" class="alert"></div>
+            <input type="text"     id="dNama"  placeholder="Nama Lengkap">
+            <input type="email"    id="dEmail" placeholder="Email">
+            <input type="password" id="dPass"  placeholder="Password (min. 6 karakter)">
+            <input type="password" id="dPass2" placeholder="Konfirmasi Password">
+            <select id="dRole">
+                <option value="">-- Pilih Role --</option>
+                <option value="UPBJJ-UT">UPBJJ-UT</option>
+                <option value="Puslaba">Puslaba</option>
+                <option value="Fakultas">Fakultas</option>
+            </select>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="tutupDaftar()">Batal</button>
+                <button class="btn btn-primary"   onclick="daftarAkun()">Daftar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/login.js"></script>
+</body>
+</html>

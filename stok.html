@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Stok Bahan Ajar – SITTA</title>
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <h2>DASHBOARD SITTA</h2>
+        <ul>
+            <li><a href="dashboard.html">Tracking Pengiriman</a></li>
+            <li><a href="stok.html" class="active">Informasi Bahan Ajar</a></li>
+            <li><a href="laporan.html?tab=monitoring">Monitoring Progress DO</a></li>
+            <li><a href="laporan.html?tab=rekap">Rekap Bahan Ajar</a></li>
+            <li><a href="histori.html">Histori Transaksi</a></li>
+        </ul>
+        <div class="user-info" id="userInfo"></div>
+        <button class="btn-logout" onclick="logout()">Keluar</button>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+        <h1>Informasi Stok Bahan Ajar</h1>
+
+        <!-- Form Tambah -->
+        <div class="card">
+            <h3>Tambah Data Bahan Ajar</h3>
+            <div id="alertTambah" class="alert"></div>
+            <div class="form-row">
+                <input type="text"   id="kodeBarang" placeholder="Kode Barang" style="width:140px;">
+                <input type="text"   id="namaBarang" placeholder="Nama Bahan Ajar" style="width:240px;">
+                <input type="number" id="stokBarang" placeholder="Stok" style="width:100px;" min="0">
+                <button onclick="tambahData()">Tambah</button>
+            </div>
+        </div>
+
+        <!-- Tabel Stok -->
+        <div class="card">
+            <h2>Daftar Bahan Ajar</h2>
+            <div id="containerBahanAjar"></div>
+        </div>
+
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/stok.js"></script>
+</body>
+</html>
